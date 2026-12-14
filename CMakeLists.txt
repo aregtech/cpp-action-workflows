@@ -1,29 +1,38 @@
 # ##################################################################
-# This file can be used as an example to integrate areg-sdk into
-# the existing project. Use your paths of your project structure
+# Areg SDK demo: a CMake project that integrates Areg SDK.
 #
+# Areg SDK is taken from the first that applies:
+#   1. a local source tree:  -DFETCHCONTENT_SOURCE_DIR_AREG=<path to areg-sdk>
+#   2. an installed package: find_package(areg CONFIG), for example from vcpkg
+#      or 'cmake --install', with -DCMAKE_PREFIX_PATH=<prefix> if needed;
+#   3. the Git repository:   AREG_SDK_GIT_REPO at AREG_SDK_GIT_TAG.
 # ##################################################################
 
-cmake_minimum_required(VERSION 3.16.0)
+cmake_minimum_required(VERSION 3.25)
 
-set(AREG_SDK_DEMO_ROOT  "${CMAKE_SOURCE_DIR}")
-set(AREG_DEMO_SOURCES   "${AREG_SDK_DEMO_ROOT}/demo")
-set(AREG_SDK_SOURCES    "${AREG_SDK_DEMO_ROOT}/thirdparty/areg-sdk")
+project(areg-sdk-demo VERSION 2.0.0 LANGUAGES C CXX)
 
-# Configure AREG SDK build
-# Set the root path to output compiled binaries.
-set(AREG_BUILD_ROOT     "${AREG_SDK_DEMO_ROOT}/product")
-# Disable building examples, instead, demo applications should be compiled.
-option(AREG_BUILD_EXAMPLES  "Build AREG SDK examples"   OFF)
+set(AREG_SDK_GIT_REPO "https://github.com/aregtech/areg-sdk.git" CACHE STRING "Git repository to fetch Areg SDK from")
+set(AREG_SDK_GIT_TAG  "master" CACHE STRING "Branch or tag of Areg SDK to fetch, for example 'master' or 'v2.0.0'")
 
-# Include areg-sdk files. This will initialize the options and compilers.
-# You may include it after your project(s), but make sure that areg-sdk
-# is properly configured.
-include(${AREG_SDK_SOURCES}/CMakeLists.txt)
+# All demo executables, Areg shared libraries and tools go to one folder.
+if (NOT CMAKE_RUNTIME_OUTPUT_DIRECTORY)
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
+endif()
 
-set(PROJECT_NAME "areg-sdk-demo")
-set(PROJECT_VERSION "1.0.0")
-project(${PROJECT_NAME} VERSION ${PROJECT_VERSION} LANGUAGES C CXX)
+include(FetchContent)
+FetchContent_Declare(areg
+    GIT_REPOSITORY  "${AREG_SDK_GIT_REPO}"
+    GIT_TAG         "${AREG_SDK_GIT_TAG}"
+    GIT_SHALLOW     TRUE
+    FIND_PACKAGE_ARGS CONFIG
+)
+FetchContent_MakeAvailable(areg)
 
-# Start building Demo applications
-include("${AREG_DEMO_SOURCES}/CMakeLists.txt")
+if (areg_FOUND)
+    message(STATUS "Demo: >>> Using the installed Areg SDK package from '${areg_DIR}'")
+else()
+    message(STATUS "Demo: >>> Using Areg SDK sources from '${areg_SOURCE_DIR}'")
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/demo/CMakeLists.txt")

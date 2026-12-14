@@ -1,0 +1,131 @@
+#ifndef PUBSUBMIX_COMMON_SUBSCRIBER_HPP
+#define PUBSUBMIX_COMMON_SUBSCRIBER_HPP
+
+/************************************************************************
+ * \file        common/src/Subscriber.hpp
+ * \ingroup     Areg SDK, Automated Real-time Event Grid Software Development Kit examples
+ * \author      Artak Avetyan
+ * \brief       Collection of Areg SDK examples.
+ *              This file is a demonstration of PubSub feature service consumer.
+ *              It dynamically subscribes and unsubscribes on data update.
+ ************************************************************************/
+ /************************************************************************
+  * Include files.
+  ************************************************************************/
+#include "areg/base/areg_global.h"
+#include "demo/26_pubsubmix/services/PubSubMixConsumerBase.hpp"
+#include "areg/base/MathDefs.hpp"
+
+/**
+ * \brief   The PubSub service consumer object.
+ *          This dynamically subscribes and unsubscribes on data update
+ *          and automatically receives the data update notifications,
+ *          outputs on console the old and actual values to compare.
+ *          There are 2 types of data updated: on change and always.
+ *              - On change: this means to receive update notifications
+ *                           only if the value is changed. For example,
+ *                           the string should be received only when value changed.
+ *              - Always   : this means to receive update notification each
+ *                           the value is set even if the value is not updated.
+ **/
+class Subscriber final    : protected PubSubMixConsumerBase
+{
+//////////////////////////////////////////////////////////////////////////
+// Constructor / destructor
+//////////////////////////////////////////////////////////////////////////
+public:
+
+    /**
+     * \brief   Instantiates the component object.
+     * \param   entry       The entry of registry, which describes the component.
+     * \param   owner       The owning component.
+     * \param   position    A position to correct coordinates on the screen,
+     *                      since there can be multiple instances of Subscriber
+     *                      and we want to see the output of all of them.
+     *                      This parameter helps to compute the position for each
+     *                      subscriber, so that it can output information.
+     **/
+    Subscriber( const areg::DependencyEntry & entry, areg::Component & owner, int32_t position );
+
+    ~Subscriber() = default;
+
+//////////////////////////////////////////////////////////////////////////
+// Overrides
+//////////////////////////////////////////////////////////////////////////
+protected:
+/************************************************************************/
+// ProxyListener Overrides
+/************************************************************************/
+    /**
+     * \brief   Triggered when receives service provider connected / disconnected event.
+     *          When the service provider is connected, the client objects can set the listeners here.
+     *          When the service provider is disconnected, the client object should clean the listeners.
+     *          Up from connected status, the clients can subscribe and unsubscribe on updates,
+     *          responses and broadcasts, can trigger requests. Before connection, the clients cannot
+     *          neither trigger requests, nor receive data update messages.
+     * \param   status  The service connection status.
+     * \param   proxy   The Service Interface Proxy object, which is notifying service connection.
+     * \return  Return true if this service connect notification was relevant to client object.
+     **/
+    bool service_connected( areg::ServiceConnectionState status, areg::ProxyBase & proxy ) final;
+
+    /**
+     * \brief   Triggered, when StringOnChange attribute is updated. The function contains
+     *          attribute value and validation flag. When notification is enabled,
+     *          the method should be overwritten in derived class.
+     *          Attributes StringOnChange description:
+     *          This string should send update notification only on change.
+     * \param   StringOnChange  The value of StringOnChange attribute.
+     * \param   state           The data validation flag.
+     **/
+    void on_string_on_change_update(const PubSubMix::sString & StringOnChange, areg::DataState state) final;
+
+    /**
+     * \brief   Triggered, when IntegerAlways attribute is updated. The function contains
+     *          attribute value and validation flag. When notification is enabled,
+     *          the method should be overwritten in derived class.
+     *          Attributes IntegerAlways description:
+     *          This  integer should send update notification always when set.
+     * \param   IntegerAlways   The value of IntegerAlways attribute.
+     * \param   state           The data validation flag.
+     **/
+    void on_integer_always_update(const PubSubMix::sInteger & IntegerAlways, areg::DataState state) final;
+
+    /**
+     * \brief   Triggered, when ServiceProviderState attribute is updated. The function contains
+     *          attribute value and validation flag. When notification is enabled,
+     *          the method should be overwritten in derived class.
+     *          Attributes ServiceProviderState description:
+     *          The state of service provider. The value is always valid, updated on change.
+     * \param   ServiceProviderState    The value of ServiceProviderState attribute.
+     * \param   state                   The data validation flag.
+     **/
+    void on_service_provider_state_update(PubSubMix::RunState ServiceProviderState, areg::DataState state) final;
+
+//////////////////////////////////////////////////////////////////////////
+// Hidden methods
+//////////////////////////////////////////////////////////////////////////
+private:
+    inline Subscriber & self();
+
+//////////////////////////////////////////////////////////////////////////
+// Hidden methods
+//////////////////////////////////////////////////////////////////////////
+private:
+
+    PubSubMix::sInteger   mOldInteger;    //!< Old integer value to compare when output on console.
+    bool                    mOldState;      //!< Flag, indicating whether the old integer value is valid or not.
+    PubSubMix::sString    mOldString;     //!< Old string value to compare when output on console.
+    areg::Coord          mCoordInt;      //!< The coordinate to output the information about integer update.
+    areg::Coord          mCoordStr;      //!< The coordinate to output the information about string update
+    areg::Coord          mCoordSep;      //!< The coordinate to output a separation line.
+
+//////////////////////////////////////////////////////////////////////////
+// Forbidden calls
+//////////////////////////////////////////////////////////////////////////
+private:
+    Subscriber();
+    AREG_NOCOPY_NOMOVE(Subscriber);
+};
+
+#endif // PUBSUBMIX_COMMON_SUBSCRIBER_HPP
