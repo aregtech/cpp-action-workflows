@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ServiceInterface FormatVersion="1.1.0">
+    <Overview ID="1" Name="DirectConnection" Version="1.1.0" Category="Public">
+        <Description>Direct Connection service interface. It is used to send connection messages 
+to distributed applications. As soon as the distributed applications are connected, 
+each application has one instance of implemented service where 
+the role name is a nick name of a registered application.</Description>
+    </Overview>
+    <DataTypeList>
+        <DataType ID="2" Name="Participant" Type="Imported">
+            <Location>common/ChatDefs.hpp</Location>
+            <Namespace>chat</Namespace>
+            <ImportedObject>Participant</ImportedObject>
+            <Description/>
+        </DataType>
+        <DataType ID="3" Name="sInitiator" Type="Imported">
+            <Location>common/ChatDefs.hpp</Location>
+            <Namespace>chat</Namespace>
+            <ImportedObject>sInitiator</ImportedObject>
+            <Description/>
+        </DataType>
+        <DataType ID="4" Name="ListParticipants" Type="Imported">
+            <Location>common/ChatDefs.hpp</Location>
+            <Namespace>chat</Namespace>
+            <ImportedObject>ListParticipants</ImportedObject>
+            <Description/>
+        </DataType>
+        <DataType ID="6" Name="MapParticipants" Type="Imported">
+            <Location>common/ChatDefs.hpp</Location>
+            <Namespace>chat</Namespace>
+            <ImportedObject>MapParticipants</ImportedObject>
+            <Description/>
+        </DataType>
+    </DataTypeList>
+    <AttributeList>
+        <Attribute ID="46" Name="InitiatedConnections" DataType="MapParticipants" Notify="OnChange">
+            <Description>The map of initiated connections and list of participants.</Description>
+        </Attribute>
+    </AttributeList>
+    <MethodList>
+        <Method ID="12" Name="connectoin_setup" MethodType="Request" Response="connectoin_setup">
+            <Description>Request to setup the direct connection to chat room initiator.</Description>
+            <ParamList>
+                <Parameter ID="51" Name="initiator" DataType="sInitiator">
+                    <Description>The initiator to setup connection</Description>
+                </Parameter>
+                <Parameter ID="52" Name="listParticipants" DataType="ListParticipants">
+                    <Description>The list of chat-room participants</Description>
+                </Parameter>
+            </ParamList>
+        </Method>
+        <Method ID="15" Name="connectoin_setup" MethodType="Response">
+            <Description>The response of connection setup</Description>
+            <ParamList>
+                <Parameter ID="53" Name="succeeded" DataType="bool">
+                    <Description>Flag, indicating whether the connection setup succeeded or not.</Description>
+                </Parameter>
+                <Parameter ID="54" Name="target" DataType="Participant">
+                    <Description>The targeted participant to include in chat-room</Description>
+                </Parameter>
+                <Parameter ID="55" Name="initiator" DataType="sInitiator">
+                    <Description>The chat-room initiator</Description>
+                </Parameter>
+                <Parameter ID="56" Name="listParticipants" DataType="ListParticipants">
+                    <Description>List of chat-room participants</Description>
+                </Parameter>
+            </ParamList>
+        </Method>
+        <Method ID="20" Name="add_participant" MethodType="Request" Response="add_participant">
+            <Description>The request to add a participant in the direct chat-room.</Description>
+            <ParamList>
+                <Parameter ID="57" Name="initiator" DataType="sInitiator">
+                    <Description>The initiator to add to chat-room</Description>
+                </Parameter>
+                <Parameter ID="58" Name="listParticipants" DataType="ListParticipants">
+                    <Description>List of participants</Description>
+                </Parameter>
+            </ParamList>
+        </Method>
+        <Method ID="23" Name="add_participant" MethodType="Response">
+            <Description>The response to add initiator to chat room</Description>
+            <ParamList>
+                <Parameter ID="59" Name="succeeded" DataType="bool">
+                    <Description>Flag, indicating whether operation succeeded.</Description>
+                </Parameter>
+                <Parameter ID="60" Name="listParticipants" DataType="ListParticipants">
+                    <Description>New list of participants</Description>
+                </Parameter>
+            </ParamList>
+        </Method>
+        <Method ID="26" Name="remove_participant" MethodType="Request" Response="remove_participant">
+            <Description>Request to remove initiator from chat-room</Description>
+            <ParamList>
+                <Parameter ID="61" Name="initiator" DataType="sInitiator">
+                    <Description>The initiator to remove from chat-room</Description>
+                </Parameter>
+                <Parameter ID="62" Name="listParticipants" DataType="ListParticipants">
+                    <Description>List of chat-room participants</Description>
+                </Parameter>
+            </ParamList>
+        </Method>
+        <Method ID="30" Name="remove_participant" MethodType="Response">
+            <Description>Response to remove initiator from chat-room</Description>
+            <ParamList>
+                <Parameter ID="63" Name="succeeded" DataType="bool">
+                    <Description>Flag, indicating whether operation succeeded or not.</Description>
+                </Parameter>
+                <Parameter ID="64" Name="listParticipants" DataType="ListParticipants">
+                    <Description>New list of chat-room participants.</Description>
+                </Parameter>
+            </ParamList>
+        </Method>
+        <Method ID="33" Name="close_connection" MethodType="Request">
+            <Description>Request to close chat-room. There is no response expected.</Description>
+            <ParamList>
+                <Parameter ID="65" Name="initiator" DataType="sInitiator">
+                    <Description>The initiator to close chat-room.</Description>
+                </Parameter>
+            </ParamList>
+        </Method>
+    </MethodList>
+    <ConstantList>
+        <Constant ID="36" Name="InvalidSession" DataType="uint64" Value="chat::InvalidSession">
+            <Description>Indicates Invalid session</Description>
+        </Constant>
+        <Constant ID="37" Name="InvalidCookie" DataType="uint32" Value="chat::InvalidCookie">
+            <Description>Indicates Invalid cookie</Description>
+        </Constant>
+        <Constant ID="38" Name="ServicePrefixProvider" DataType="String" Value="&quot;ChatProvider&quot;">
+            <Description>The prefix to add when create stub instance</Description>
+        </Constant>
+        <Constant ID="39" Name="ServicePrefixClient" DataType="String" Value="&quot;ChatClient&quot;">
+            <Description>The prefix when instantiate chat proxy.</Description>
+        </Constant>
+    </ConstantList>
+    <IncludeList>
+        <Location ID="47" Name="common/ChatDefs.hpp">
+            <Description>Shared data</Description>
+        </Location>
+    </IncludeList>
+</ServiceInterface>

@@ -1,0 +1,66 @@
+/**
+ * \file    common/src/ClientComponent.hpp
+ * \brief   Declaration of the service client component.
+ **/
+#pragma once
+
+#include "areg/base/areg_global.h"
+#include "areg/component/Component.hpp"
+#include "demo/03_helloservice/services/HelloServiceConsumerBase.hpp"
+
+//////////////////////////////////////////////////////////////////////////
+// ClientComponent declaration
+//////////////////////////////////////////////////////////////////////////
+class ClientComponent final : public    areg::Component
+                            , protected HelloServiceConsumerBase
+{
+public:
+    ClientComponent(const areg::ComponentEntry & entry, areg::ComponentThread & owner);
+
+protected:
+/************************************************************************
+ * Response HelloService
+ ************************************************************************/
+    /**
+     * \brief   The response indicating success status to output a greeting
+     * \param   success Flag, indicates the success of output.
+     **/
+    void response_hello_service( bool success ) final;
+
+    /**
+     * \brief   Overwrite to handle error of HelloService request call.
+     * \param   FailureReason   The failure reason value of request call.
+     **/
+    void request_hello_service_failed( areg::ResultType FailureReason ) final;
+
+/************************************************************************/
+// ProxyListener Overrides
+/************************************************************************/
+    /**
+     * \brief   Triggered when receives service provider connected / disconnected event.
+     *          When the service provider is connected, the client objects can set the listeners here.
+     *          When the service provider is disconnected, the client object should clean the listeners.
+     *          Up from connected status, the clients can subscribe and unsubscribe on updates,
+     *          responses and broadcasts, can trigger requests. Before connection, the clients cannot
+     *          neither trigger requests, nor receive data update messages.
+     * \param   status  The service connection status.
+     * \param   proxy   The Service Interface Proxy object, which is notifying service connection.
+     * \return  Return true if this service connect notification was relevant to client object.
+     **/
+    bool service_connected( areg::ServiceConnectionState status, areg::ProxyBase & proxy ) final;
+
+//////////////////////////////////////////////////////////////////////////
+// Hidden function calls
+//////////////////////////////////////////////////////////////////////////
+private:
+    //!< The wrapper of this pointer.
+    inline ClientComponent & self()
+    {   return (*this); }
+
+//////////////////////////////////////////////////////////////////////////
+// Forbidden calls
+//////////////////////////////////////////////////////////////////////////
+private:
+    ClientComponent() = delete;
+    AREG_NOCOPY_NOMOVE( ClientComponent );
+};

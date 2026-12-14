@@ -13,10 +13,15 @@
 .metadata
 .vs
 .vscode
+.copilot
+.claude
 
 build/*
 out/*
 product/*
+
+# Areg SDK cloned by the areg-sdk project of the solution
+thirdparty/areg-sdk/
 
 # Compiled Object files
 *.slo
@@ -46,6 +51,7 @@ product/*
 # Executables
 *.exe
 *.out
+*.elf
 *.app
 
 CMakeSettings.json

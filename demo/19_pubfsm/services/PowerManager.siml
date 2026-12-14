@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ServiceInterface FormatVersion="1.1.0">
+    <Overview ID="1" Name="PowerManager" Version="1.1.0" Category="Private">
+        <Description>This is a power manager of Traffic Light Controller. It powers the lights ON and OFF.</Description>
+    </Overview>
+    <DataTypeList>
+        <DataType ID="3" Name="PowerState" Type="Enumeration" Values="default">
+            <Description>The power state of the traffic lights.</Description>
+            <FieldList>
+                <EnumEntry ID="4" Name="LightsOFF">
+                    <Description>The lights are OFF</Description>
+                </EnumEntry>
+                <EnumEntry ID="5" Name="LightsON">
+                    <Description>The lights are ON.</Description>
+                </EnumEntry>
+            </FieldList>
+        </DataType>
+    </DataTypeList>
+    <AttributeList>
+        <Attribute ID="6" Name="LightsPowerState" DataType="PowerState" Notify="OnChange">
+            <Description>The power state of the traffic lights.</Description>
+        </Attribute>
+    </AttributeList>
+    <MethodList>
+        <Method ID="2" Name="power_on" MethodType="Request">
+            <Description>Called to power ON the traffic lights.</Description>
+        </Method>
+        <Method ID="7" Name="power_off" MethodType="Request">
+            <Description>Called to power OFF the traffic lights.</Description>
+        </Method>
+        <Method ID="8" Name="start_traffic_light" MethodType="Request" Response="start_traffic_light">
+            <Description>Triggered to start the traffic light</Description>
+        </Method>
+        <Method ID="9" Name="start_traffic_light" MethodType="Response">
+            <Description>Sent as a response to start the traffic light. The traffic light can be started when it is powered ON and in initialization state.</Description>
+            <ParamList>
+                <Parameter ID="51" Name="Success" DataType="bool">
+                    <Description>Flag, indicating whether the operation succeeded or not.
+This flag is 'true' if lights are initialization state of if traffic light is already functioning.
+This flag is 'false' if lights are OFF.</Description>
+                </Parameter>
+            </ParamList>
+        </Method>
+        <Method ID="11" Name="stop_traffic_light" MethodType="Request" Response="stop_traffic_light">
+            <Description>Call to stop the traffic lights and put them in initialization state.</Description>
+        </Method>
+        <Method ID="12" Name="stop_traffic_light" MethodType="Response">
+            <Description>Response to stop the traffic lights.</Description>
+            <ParamList>
+                <Parameter ID="52" Name="Success" DataType="bool">
+                    <Description>Flag, indicating whether the request was processed with success or not.
+This flag is 'true' if traffic light are functioning or lights are in initialization state.
+This flag is 'false' if traffic lights are OFF.</Description>
+                </Parameter>
+            </ParamList>
+        </Method>
+    </MethodList>
+</ServiceInterface>
